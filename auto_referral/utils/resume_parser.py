@@ -25,9 +25,16 @@ class ResumeParser:
     @classmethod
     def parse_resume(cls, file_path: str) -> str:
         """Parse resume based on file extension."""
+        if not isinstance(file_path, str):
+            raise ValueError(f"File path must be a string, got {type(file_path)}")
+            
+        if not file_path:
+            raise ValueError("File path cannot be empty")
+            
+        file_path = file_path.lower()
         if file_path.endswith('.pdf'):
             return cls.parse_pdf(file_path)
         elif file_path.endswith('.docx'):
             return cls.parse_docx(file_path)
         else:
-            raise ValueError("Unsupported file format. Please provide PDF or DOCX file.")
+            raise ValueError(f"Unsupported file format: {file_path}. Please provide PDF or DOCX file.")

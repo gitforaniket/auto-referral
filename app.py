@@ -20,13 +20,22 @@ def main():
     job_url = st.text_input("Enter Job Posting URL")
     
     if uploaded_file and job_url:
-        # Save the uploaded file temporarily
-        with open("temp_resume", "wb") as f:
+        # Get the file extension from the uploaded file
+        file_extension = uploaded_file.name.split('.')[-1].lower()
+        temp_file_path = f"temp_resume.{file_extension}"
+        
+        st.write(f"File name: {uploaded_file.name}")
+        st.write(f"File type: {uploaded_file.type}")
+        st.write(f"Detected extension: {file_extension}")
+        
+        # Save the uploaded file temporarily with the correct extension
+        with open(temp_file_path, "wb") as f:
             f.write(uploaded_file.getbuffer())
         
         try:
+            st.write(f"Attempting to parse file: {temp_file_path}")
             # Parse resume
-            resume_text = ResumeParser.parse_resume("temp_resume")
+            resume_text = ResumeParser.parse_resume(temp_file_path)
             
             # Extract job description
             job_description = JobScraper.extract_job_description(job_url)
@@ -58,8 +67,8 @@ def main():
         
         finally:
             # Clean up temporary file
-            if os.path.exists("temp_resume"):
-                os.remove("temp_resume")
+            if os.path.exists(temp_file_path):
+                os.remove(temp_file_path)
 
 if __name__ == "__main__":
     main()
